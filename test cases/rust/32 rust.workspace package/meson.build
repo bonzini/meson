@@ -20,6 +20,26 @@ assert(hello_rs.api() == '1')
 assert(hello_rs.all_features() == ['default', 'goodbye'])
 assert(hello_rs.features() == ['default', 'goodbye'])
 
+# Test package.env() method
+all_env = main_pkg.env()
+assert(all_env['CARGO_PKG_NAME'] == 'package_test')
+assert(all_env['CARGO_PKG_VERSION'] == '0.1.0')
+assert('OUT_DIR' in all_env)
+
+# an empty list selects no variables, unlike no arguments
+assert(main_pkg.env([]) == {})
+assert(main_pkg.env([], []) == {})
+
+assert(main_pkg.env('CARGO_PKG_NAME') == {'CARGO_PKG_NAME': 'package_test'})
+filtered_env = {'CARGO_PKG_NAME': 'package_test', 'CARGO_PKG_VERSION': '0.1.0'}
+assert(main_pkg.env('CARGO_PKG_NAME', 'CARGO_PKG_VERSION') == filtered_env)
+assert(main_pkg.env(['CARGO_PKG_NAME', 'CARGO_PKG_VERSION']) == filtered_env)
+assert(main_pkg.env([['CARGO_PKG_NAME'], []], 'CARGO_PKG_VERSION') == filtered_env)
+
+testcase expect_error('Environment variable "NONEXISTENT" is not set for this package')
+  main_pkg.env('CARGO_PKG_NAME', 'NONEXISTENT')
+endtestcase
+
 e = executable('package-test', 'src/main.rs',
   dependencies: main_pkg.dependencies(),
   rust_args: main_pkg.rust_args(),

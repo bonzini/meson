@@ -27,7 +27,7 @@ from ..interpreter.type_checking import (
 )
 from ..interpreterbase import (
     ContainerTypeInfo, InterpreterException, KwargInfo, TypedArgs,
-    PosArgInfo, OptArgInfo,
+    PosArgInfo, OptArgInfo, VarArgInfo, flatten, noArgsFlattening,
 )
 from ..interpreter.interpreterobjects import Doctest
 from ..mesonlib import (is_parent_path, File, MachineChoice, MesonException, PerMachine)
@@ -293,10 +293,28 @@ class RustCrate(ModuleObject):
         """Returns rustc arguments for this package."""
         return self.package.get_rustc_args(state.environment, state.subdir, self.for_machine)
 
-    @TypedArgs('rust_crate.env')
-    def env_method(self, state: ModuleState, args: T.List, kwargs: TYPE_kwargs) -> T.Dict[str, str]:
-        """Returns environment variables for this package."""
-        return self.package.get_env_dict(state.environment, state.subdir, state.current_build_dir)
+    @noArgsFlattening
+    @TypedArgs(
+        'rust_crate.env',
+        var_types=VarArgInfo(ContainerTypeInfo(list, str), listify=True, since='1.14.0'),
+    )
+    def env_method(self, state: ModuleState, args: T.Tuple[T.List[T.List[str]]],
+                   kwargs: TYPE_kwargs) -> T.Dict[str, str]:
+        """Returns environment variables for this package.
+
+        Without arguments, returns all variables. Otherwise returns only the
+        variables named by the arguments. Arguments are not flattened by the
+        interpreter, so that env([]) returns an empty dictionary.
+        """
+        env = self.package.get_env_dict(state.environment, state.subdir, state.current_build_dir)
+        if not args[0]:
+            return env
+
+        names = T.cast('T.List[str]', flatten(args[0]))
+        for name in names:
+            if name not in env:
+                raise InvalidArguments(f'Environment variable "{name}" is not set for this package')
+        return {name: env[name] for name in names}
 
     @TypedArgs('rust_crate.rust_dependency_map')
     def rust_dependency_map_method(self, state: ModuleState, args: T.List, kwargs: TYPE_kwargs) -> T.Dict[str, str]:
