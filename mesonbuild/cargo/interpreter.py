@@ -59,6 +59,10 @@ def _extra_deps_varname() -> str:
     return 'extra_deps'
 
 
+def _env_varname() -> str:
+    return 'env'
+
+
 @dataclasses.dataclass
 class PackageConfiguration:
     """Configuration for a package during dependency resolution."""
@@ -891,11 +895,12 @@ class Interpreter:
         ]
 
     def _create_meson_subdir(self, build: builder.Builder) -> T.List[mparser.BaseNode]:
-        # Allow Cargo subprojects to add extra Rust args in meson/meson.build file.
-        # This is used to replace build.rs logic.
+        # Allow Cargo subprojects to add extra Rust args and environment variables
+        # in meson/meson.build file.  This is used to replace build.rs logic.
 
         # extra_args = []
         # extra_deps = []
+        # env = {}
         # fs = import('fs')
         # if fs.is_dir('meson')
         #  subdir('meson')
@@ -903,6 +908,7 @@ class Interpreter:
         return [
             build.assign(build.array([]), _extra_args_varname()),
             build.assign(build.array([]), _extra_deps_varname()),
+            build.assign(build.dict({}), _env_varname()),
             build.assign(build.function('import', [build.string('fs')]), 'fs'),
             build.if_(build.method('is_dir', build.identifier('fs'), [build.string('meson')]),
                       build.block([build.function('subdir', [build.string('meson')])]))
@@ -918,6 +924,7 @@ class Interpreter:
         kwargs: T.Dict[str, mparser.BaseNode] = {
             'dependencies': build.identifier(_extra_deps_varname()),
             'rust_args': build.identifier(_extra_args_varname()),
+            'env': build.identifier(_env_varname()),
         }
 
         if lib_type == 'proc-macro':

@@ -357,10 +357,16 @@ dependency_names = foo-bar-0.1-rs
 In addition, if the file `meson/meson.build` exists, Meson will call `subdir('meson')`
 where the project can add manual logic that would usually be part of `build.rs`.
 Some naming conventions need to be respected:
+- the `pkg_obj` variable is pre-defined and contains a package object from the
+  [Rust module](Rust-module.md) (*since 1.11.0*).
 - The `extra_args` variable is pre-defined and can be used to add any Rust arguments.
   This is typically used as `extra_args += ['--cfg', 'foo']`.
 - The `extra_deps` variable is pre-defined and can be used to add extra dependencies.
   This is typically used as `extra_deps += dependency('foo')`.
+- The `env` variable is pre-defined and can be used to set environment variables
+  while compiling the crate (*since 1.14.0*).  It is empty by default.  Variables
+  that Cargo would set can be requested with `env = pkg_obj.env('CARGO_PKG_VERSION')`,
+  and others can be added with `env += {'NAME': 'value'}`.
 - The `features` variable is pre-defined and contains the list of features enabled
   on this crate.
 

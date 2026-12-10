@@ -15,3 +15,11 @@ to return:
 ```meson
 pkg.executable(env: pkg.env('CARGO_PKG_NAME', 'CARGO_PKG_VERSION'))
 ```
+
+In Cargo subprojects, `meson/meson.build` can set the `env` variable in the same
+way:
+
+```meson
+env = pkg_obj.env('CARGO_PKG_VERSION')
+env += {'GREETING': 'hello'}
+```
