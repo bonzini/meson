@@ -142,6 +142,14 @@ _RUST_ABI: KwargInfo[str | None] = KwargInfo(
     validator=in_set_validator({'rust', 'c', 'proc-macro'}),
 )
 
+# Environment variables to set while compiling the crate.
+_ENV_KW: KwargInfo[T.Dict[str, str]] = KwargInfo(
+    'env',
+    ContainerTypeInfo(dict, str),
+    default={},
+    since='1.14.0',
+)
+
 _STR_STRUCT_OARG = OptArgInfo((str, StructuredSources))
 _STRUCT_OARG = OptArgInfo(StructuredSources)
 
@@ -515,6 +523,7 @@ class RustPackage(RustCrate):
             LINK_WITH_KW,
             LINK_WHOLE_KW,
             _BASE_LANG_KW.evolve(name='rust_args'),
+            _ENV_KW,
         ],
     )
     def library_method(self, state: ModuleState, args: T.Tuple[
@@ -545,6 +554,7 @@ class RustPackage(RustCrate):
             LINK_WITH_KW,
             LINK_WHOLE_KW,
             _BASE_LANG_KW.evolve(name='rust_args'),
+            _ENV_KW,
         ],
     )
     def proc_macro_method(self, state: 'ModuleState', args: T.Tuple[
@@ -565,6 +575,7 @@ class RustPackage(RustCrate):
             LINK_WITH_KW,
             LINK_WHOLE_KW,
             _BASE_LANG_KW.evolve(name='rust_args'),
+            _ENV_KW,
         ],
     )
     def shared_module_method(self, state: 'ModuleState', args: T.Tuple[
@@ -589,6 +600,7 @@ class RustPackage(RustCrate):
             LINK_WITH_KW,
             LINK_WHOLE_KW,
             _BASE_LANG_KW.evolve(name='rust_args'),
+            _ENV_KW,
         ],
     )
     def executable_method(self, state: 'ModuleState', args: T.Tuple[

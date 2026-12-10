@@ -434,7 +434,8 @@ Returns rustc arguments for this package.
 env_vars = pkg.env([name...])
 ```
 
-Returns environment variables for this package.
+Returns environment variables for this package.  They can be passed to
+the `env` keyword argument of the [build target methods](#packages-only).
 
 Positional arguments:
 - `name`: (`str | list[str]`, optional, variadic, *since 1.14.0*) Names of the
@@ -489,6 +490,10 @@ Accepts all keyword arguments from [[shared_library]] and [[static_library]].
 `rust_abi` must match the crate types and is mandatory if more than one
 ABI is exposed by the crate.
 
+Additional keyword arguments:
+- `env`: (`dict[str, str]`, *since 1.14.0*) Environment variables to set while
+  compiling the crate.  No variable is set by default.
+
 #### package.shared_module()
 
 ```meson
@@ -497,7 +502,8 @@ lib = pkg.shared_module(...)
 
 Builds the `cdylib` for a workspace package as a shared module.
 
-Accepts all keyword arguments from [[shared_module]].
+Accepts all keyword arguments from [[shared_module]], plus `env`
+as in [`package.library()`](#packagelibrary).
 
 #### package.proc_macro()
 
@@ -507,7 +513,8 @@ lib = pkg.proc_macro(...)
 
 Builds a proc-macro crate for a workspace package.
 
-Accepts all keyword arguments from [[shared_library]].
+Accepts all keyword arguments from [[shared_library]], plus `env`
+as in [`package.library()`](#packagelibrary).
 
 #### package.override_dependency()
 
@@ -554,7 +561,8 @@ Positional arguments:
 - `sources`: (`StructuredSources`, optional) Source files for the executable.  If omitted,
   uses the path specified in the corresponding `bin` section of `Cargo.toml`.
 
-Accepts all keyword arguments from [[executable]].
+Accepts all keyword arguments from [[executable]], plus `env`
+as in [`package.library()`](#packagelibrary).
 
 ### Subprojects only
 

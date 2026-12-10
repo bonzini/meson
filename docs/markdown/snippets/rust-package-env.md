@@ -1,0 +1,17 @@
+## `env` keyword argument for Rust package build targets
+
+The `library()`, `executable()`, `proc_macro()` and `shared_module()` methods
+of the Rust module's package objects accept a dictionary of environment
+variables to set while compiling the crate:
+
+```meson
+pkg = import('rust').workspace().package()
+pkg.executable(env: {'CARGO_PKG_NAME': 'helloworld'})
+```
+
+The `env()` method of package objects now accepts the names of the variables
+to return:
+
+```meson
+pkg.executable(env: pkg.env('CARGO_PKG_NAME', 'CARGO_PKG_VERSION'))
+```
