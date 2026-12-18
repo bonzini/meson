@@ -436,8 +436,6 @@ class RustPackage(RustCrate):
                                       state.subdir)
 
         lib_args: T.Tuple[str, SourcesVarargsType] = (tgt_name, [sources])
-        kwargs['env'] = self.package.get_env_dict(state.environment, state.subdir, kwargs['build_subdir'])
-
         if shared_mod:
             return state._interpreter.build_target(state.current_node, lib_args,
                                                    T.cast('_kwargs.SharedModule', kwargs),
@@ -602,7 +600,6 @@ class RustPackage(RustCrate):
 
         exe_args: T.Tuple[str, SourcesVarargsType] = (tgt_name, [sources])
         self.merge_kw_args(state, kwargs)
-        kwargs['env'] = self.package.get_env_dict(state.environment, state.subdir, kwargs['build_subdir'])
         return state._interpreter.build_target(state.current_node, exe_args, kwargs, Executable)
 
 

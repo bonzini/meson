@@ -404,6 +404,7 @@ class BuildTarget(BaseBuildTarget):
     d_module_versions: T.List[T.Union[str, int]]
     d_unittest: bool
     embed_directories: list[str | build.IncludeDirs]
+    env: NotRequired[dict[str, str]]
     install_dir: T.List[T.Union[str, bool]]
     install_vala_header: T.Union[str, bool, None]
     install_vala_vapi: T.Union[str, bool, None]
@@ -431,7 +432,6 @@ class BuildTarget(BaseBuildTarget):
     cython_args: T.List[str]
     nasm_args: T.List[str]
     masm_args: T.List[str]
-    env: NotRequired[dict[str, str]]
 
 
 class _LibraryMixin(TypedDict):
