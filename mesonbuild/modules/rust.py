@@ -8,7 +8,7 @@ import re
 import textwrap
 import typing as T
 
-from mesonbuild.interpreterbase.decorators import FeatureNew
+from mesonbuild.interpreterbase.decorators import FeatureDeprecated, FeatureNew
 
 from . import ExtensionModule, ModuleReturnValue, ModuleInfo, ModuleObject
 from .. import mesonlib, mlog
@@ -310,12 +310,16 @@ class RustCrate(ModuleObject):
                    kwargs: TYPE_kwargs) -> T.Dict[str, str]:
         """Returns environment variables for this package.
 
-        Without arguments, returns all variables. Otherwise returns only the
-        variables named by the arguments. Arguments are not flattened by the
-        interpreter, so that env([]) returns an empty dictionary.
+        Returns only the variables named by the arguments. Without arguments,
+        which is deprecated, returns all variables. Arguments are not flattened
+        by the interpreter, so that env([]) returns an empty dictionary.
         """
         env = self.package.get_env_dict(state.environment, state.subdir, state.current_build_dir)
         if not args[0]:
+            FeatureDeprecated.single_use('rust_crate.env without arguments', '1.14.0',
+                                         state.subproject,
+                                         'Pass the names of the variables that are needed.',
+                                         location=state.current_node)
             return env
 
         names = T.cast('T.List[str]', flatten(args[0]))

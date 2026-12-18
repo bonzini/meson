@@ -10,7 +10,7 @@ pkg.executable(env: {'CARGO_PKG_NAME': 'helloworld'})
 ```
 
 The `env()` method of package objects now accepts the names of the variables
-to return:
+to return; calling it without arguments is now deprecated:
 
 ```meson
 pkg.executable(env: pkg.env('CARGO_PKG_NAME', 'CARGO_PKG_VERSION'))

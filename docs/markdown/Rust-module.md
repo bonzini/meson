@@ -438,14 +438,12 @@ Returns environment variables for this package.  They can be passed to
 the `env` keyword argument of the [build target methods](#packages-only).
 
 Positional arguments:
-- `name`: (`str | list[str]`, optional, variadic, *since 1.14.0*) Names of the
-  variables to return.  It is an error to request a variable that does not exist.
-  Without arguments all variables are returned, while an empty list returns an
-  empty dictionary.
+- `name`: (`str | list[str]`, variadic, *since 1.14.0*) Names of the variables
+  to return.  It is an error to request a variable that does not exist.  An empty
+  list returns an empty dictionary.
 
-```meson
-exe = pkg.executable(env: pkg.env('CARGO_PKG_NAME', 'CARGO_PKG_VERSION'))
-```
+Calling `env()` without arguments returns all variables.  This is
+*deprecated since 1.14.0*.
 
 #### package.rust_dependency_map()
 

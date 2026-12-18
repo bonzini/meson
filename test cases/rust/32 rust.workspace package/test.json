@@ -1,0 +1,7 @@
+{
+  "stdout": [
+    {
+      "line": "test cases/rust/32 rust.workspace package/meson.build:24: WARNING: Project does not target a minimum version but uses feature deprecated since '1.14.0': rust_crate.env without arguments. Pass the names of the variables that are needed."
+    }
+  ]
+}
